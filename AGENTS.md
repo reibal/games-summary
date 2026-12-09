@@ -106,6 +106,7 @@ El id interno de un juego es `<saga>/<juego>`, pero su URL pública es `/juegos/
 12. El progreso vive en `localStorage`; no hay estado de usuario en el contenido.
 13. Los personajes no llevan `role` ni descripciones que revelen su papel o acontecimientos.
 14. Un personaje tiene un bloque por juego en el que aparece, con una descripción segura solo para ese juego. Si su existencia en un juego es un spoiler, el bloque lleva `revealAfter` con las partes donde aparece por primera vez. El texto del requisito solo puede nombrar los juegos, nunca la parte ni nada del argumento.
+15. Cada parte narra lo que el jugador conoce llegado a ese punto de su ruta. La verdad completa (retcons, aclaraciones posteriores del creador, datos de otras rutas) no entra si el jugador aún no la conoce: narra la percepción de la escena.
 
 ## Reglas técnicas
 

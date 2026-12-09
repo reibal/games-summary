@@ -35,8 +35,8 @@ const crumbs = [
       {game.data.title}
     </h1>
 
-    <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
-      <span>Pertenece a la saga</span>
+    <p class="pl-0.5 mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400 italic">
+      <span>Pertenece a la saga:</span>
       <a
         href={sagaUrl(saga)}
         class="font-medium text-indigo-400 transition hover:text-indigo-300"
@@ -54,10 +54,6 @@ const crumbs = [
       )}
 	  
     </p>
-
-    {game.data.chronoNote && (
-      <p class="mt-2 text-sm text-slate-500">{game.data.chronoNote}</p>
-    )}
   </header>
 
   {cover && (

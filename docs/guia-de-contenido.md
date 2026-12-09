@@ -5,7 +5,7 @@ Cómo añadir sagas, arcos, juegos, partes y personajes sin romper el modelo ni 
 Antes de empezar, ten claro esto:
 
 - Solo hay dos capas de resumen: el TL;DR del juego y los bloques (partes). No hay una tercera capa de detalle.
-- Cada parte asume que ya has jugado esa parte. El aviso de spoilers es explícito.
+- Cada parte asume que ya has jugado esa parte. Solo encontrarás un aviso si la parte aún está bloqueada en tu progreso; el resto se lee sin cartel.
 - El progreso es del lector y vive en `localStorage`; no se guarda en el contenido.
 - Todo el contenido cuelga de `src/content/sagas/<saga>/`. Los nombres `saga.mdx` y `game.mdx` y las carpetas `arcs`, `games`, `parts` y `characters` son fijos.
 
@@ -80,7 +80,6 @@ releaseStatus: lanzado
 releaseDate: "2010-01-09"
 releaseOrder: 6
 chronoOrder: 3
-chronoNote: "Ocurre antes de Kingdom Hearts."
 tldr: "Tres aprendices de Keyblade descubren que su maestro oculta algo y que la oscuridad no es el único peligro."
 ---
 
@@ -93,7 +92,6 @@ Notas:
 - El slug del juego es el nombre de su carpeta dentro de `games/` y también su URL pública (`/juegos/<slug>/`), así que debe ser único en todo el sitio, no solo dentro de su saga. El archivo se llama siempre `game.mdx`.
 - `releaseOrder`: posición por fecha de lanzamiento dentro de la saga. Obligatorio.
 - `chronoOrder`: posición cronológica dentro de la saga. Obligatorio solo en sagas de tipo `continuity`.
-- `chronoNote`: aclaración corta cuando el orden cronológico sorprende.
 - Un juego `lanzado` necesita `releaseDate`. Formatos válidos: `"2026"`, `"2026-03"`, `"2026-03-14"`.
 - Un juego `anunciado` o `confirmado` puede no tener fecha.
 - Un juego independiente usa su propia saga `independent` y no necesita `chronoOrder`.
@@ -196,6 +194,7 @@ Estas reglas son el corazón del proyecto:
 6. **No indexar partes en el buscador.** El índice solo incluye juegos, sagas y personajes.
 7. **El TL;DR no debe reventar el final.** Es una promesa de lo que trata el juego, no el desenlace.
 8. **Un personaje que no debe existir todavía lleva `revealAfter` en su bloque.** Si su sola presencia en un listado ya destapa algo, ocúltalo con las partes donde aparece por primera vez en ese juego.
+9. **Cada parte cuenta lo que el jugador sabe llegado a ese punto de su ruta**, no toda la verdad canónica. Retcons, entrevistas y aclaraciones posteriores del creador no entran en las partes, ni siquiera como guiño. Si una acción se percibe distinta de como es, narra la percepción del jugador.
 
 ## Estilo de los resúmenes
 
@@ -281,6 +280,7 @@ Gating esperado:
 - [ ] Las partes están en `parts/` dentro de la carpeta de su juego y no hay `order` duplicado dentro del juego.
 - [ ] El personaje tiene un bloque por juego en el que aparece, con descripción segura para ese juego.
 - [ ] Si un bloque lleva `revealAfter`, sus partes existen y son de ese mismo juego.
+- [ ] Cada parte solo usa lo que el jugador conoce en ese momento de su ruta: sin retcons, sin datos de otras rutas y sin guiños al futuro.
 - [ ] El buscador no muestra partes.
 - [ ] La página de cada parte tiene URL propia y `<title>` seguro.
 - [ ] Las sagas están en `/sagas/<saga>/` y los juegos y partes en `/juegos/<juego>/...`.

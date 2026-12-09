@@ -66,7 +66,6 @@ releaseStatus: lanzado # anunciado | confirmado | lanzado | cancelado | desconti
 releaseDate: "2010-01-09" # "2026", "2026-03" o "2026-03-14"
 releaseOrder: 6
 chronoOrder: 3
-chronoNote: "Ocurre antes de Kingdom Hearts."
 cover: juegos/kh-bbs/cover.jpg # opcional
 tldr: "Tres aprendices de Keyblade descubren que su maestro oculta algo."
 ---

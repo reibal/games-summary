@@ -87,7 +87,6 @@ const games = defineCollection({
     releaseDate: z.string().optional(),
     releaseOrder: z.number(),
     chronoOrder: z.number().optional(),
-    chronoNote: z.string().optional(),
     cover: z.string().optional(),
     tldr: z.string(),
   }),

@@ -65,7 +65,7 @@ Obligatorio si el estado es `lanzado`:
 
 Opcional:
 
-- `arc`, `chronoNote`, `cover`.
+- `arc`, `cover`.
 
 ### 4. Partes
 
@@ -116,6 +116,7 @@ Guarda las imágenes en `src/assets/` y referencia la ruta relativa desde el fro
 - No añadir `displayOrder`.
 - No añadir `role` a los personajes ni descripciones que revelen su papel o acontecimientos.
 - Un personaje tiene un bloque por juego; si su existencia en un juego es un spoiler, el bloque lleva `revealAfter` y el texto del requisito solo nombra los juegos.
+- Cada parte cuenta lo que el jugador sabe en ese momento de su ruta: sin retcons, sin datos de otras rutas y sin guiños al futuro.
 
 ## Validación
 
