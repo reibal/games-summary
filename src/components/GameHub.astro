@@ -1,0 +1,117 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry, render, type CollectionEntry } from 'astro:content';
+import Breadcrumbs from './Breadcrumbs.astro';
+import CharacterCard from './CharacterCard.astro';
+import PartList from './PartList.astro';
+import { optionalAsset } from '../lib/assets';
+import { arcUrl, sagaUrl } from '../lib/urls';
+
+interface Props {
+  game: CollectionEntry<'games'>;
+  parts: CollectionEntry<'parts'>[];
+  characters: CollectionEntry<'characters'>[];
+}
+
+const { game, parts, characters } = Astro.props;
+
+const saga = await getEntry(game.data.saga);
+const arc = game.data.arc ? await getEntry(game.data.arc) : undefined;
+const { Content } = await render(game);
+const cover = optionalAsset(game.data.cover);
+
+const crumbs = [
+  { label: 'Inicio', href: '/' },
+  { label: 'Juegos', href: '/juegos/' },
+  { label: game.data.title },
+];
+---
+
+<article>
+  <Breadcrumbs items={crumbs} />
+
+  <header class="mb-6">
+    <h1 class="text-3xl font-bold tracking-tight text-white sm:text-4xl">
+      {game.data.title}
+    </h1>
+
+    <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
+      <span>Pertenece a la saga</span>
+      <a
+        href={sagaUrl(saga)}
+        class="font-medium text-indigo-400 transition hover:text-indigo-300"
+      >
+        {saga.data.title}
+      </a>
+      <span class="text-slate-600">·</span>
+      {arc && (
+        <a
+          href={arcUrl(arc)}
+          class="rounded-full text-xs border border-indigo-900/60 bg-indigo-950/30 px-2 py-0.5 text-indigo-300 transition hover:border-indigo-500/60"
+        >
+          {arc.data.title}
+        </a>
+      )}
+	  
+    </p>
+
+    {game.data.chronoNote && (
+      <p class="mt-2 text-sm text-slate-500">{game.data.chronoNote}</p>
+    )}
+  </header>
+
+  {cover && (
+    <Image
+      src={cover}
+      alt={`Portada de ${game.data.title}`}
+      width={1200}
+      height={675}
+      class="mb-8 w-full rounded-2xl border border-slate-800 object-cover"
+    />
+  )}
+
+  <div class="mb-8 rounded-2xl border border-indigo-900/50 bg-indigo-950/20 p-5">
+    <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-indigo-400">
+      Resumen rápido
+    </p>
+    <p class="text-base leading-relaxed text-slate-200">{game.data.tldr}</p>
+  </div>
+
+  <div class="prose-summary mb-10">
+    <Content />
+  </div>
+
+  <section class="mb-10">
+    <div class="mb-4 flex items-end justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-semibold text-white">Bloques del resumen</h2>
+        <p class="mt-1 text-sm text-slate-500">
+          Marca cada bloque cuando lo hayas jugado para desbloquear el siguiente.
+        </p>
+      </div>
+    </div>
+
+    {parts.length > 0 ? (
+      <PartList game={game} parts={parts} />
+    ) : (
+      <p class="rounded-xl border border-dashed border-slate-800 p-6 text-sm text-slate-500">
+        Todavía no hay bloques para este juego.
+      </p>
+    )}
+  </section>
+
+  {characters.length > 0 && (
+    <section class="mb-10">
+      <h2 class="mb-4 text-xl font-semibold text-white">Personajes</h2>
+      <div class="grid gap-2 sm:grid-cols-2">
+        {characters.map((character) => <CharacterCard character={character} />)}
+      </div>
+    </section>
+  )}
+
+  <p class="text-sm text-slate-500">
+    <a href="/juegos/" class="text-indigo-400 hover:text-indigo-300">
+      ← Todos los juegos
+    </a>
+  </p>
+</article>

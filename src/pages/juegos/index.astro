@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import GameCard from '../../components/GameCard.astro';
+
+const games = (await getCollection('games')).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title),
+);
+---
+
+<BaseLayout title="Juegos" description="Todos los juegos con resumen por bloques.">
+  <Breadcrumbs items={[{ label: 'Inicio', href: '/' }, { label: 'Juegos' }]} />
+
+  <header class="mb-8">
+    <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">
+      Catálogo
+    </p>
+    <h1 class="text-3xl font-bold tracking-tight text-white">Juegos</h1>
+    <p class="mt-2 max-w-2xl text-sm text-slate-400">
+      Todos los juegos con resumen por bloques. Cada ficha indica la saga a la que pertenece.
+    </p>
+  </header>
+
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {games.map((game) => <GameCard game={game} showSaga />)}
+  </div>
+</BaseLayout>

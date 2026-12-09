@@ -1,0 +1,300 @@
+---
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const resultsId = compact ? 'search-results-compact' : 'search-results-full';
+---
+
+<div class="relative" data-search>
+  <input
+    type="search"
+    placeholder={compact ? 'Buscar... (Ctrl+K)' : 'Buscar un juego, una saga o un personaje...'}
+    aria-label="Buscar juegos, sagas y personajes"
+    role="combobox"
+    aria-autocomplete="list"
+    aria-expanded="false"
+    aria-controls={resultsId}
+    data-search-input
+    class:list={[
+      'w-full rounded-lg border border-slate-700 bg-slate-900 text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500',
+      compact ? 'px-3 py-1.5 text-sm' : 'px-4 py-3 text-base',
+    ]}
+  />
+  <div
+    id={resultsId}
+    role="listbox"
+    aria-label="Resultados de la búsqueda"
+    class="absolute left-0 right-0 top-full z-50 mt-2 max-h-52 overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 shadow-2xl shadow-black/40"
+    data-search-results
+    hidden
+  >
+  </div>
+</div>
+
+<script>
+  import Fuse from 'fuse.js';
+  import { characterVisible, type CharacterBlockMeta } from '../lib/gating';
+  import { getProgress } from '../lib/progress';
+
+  type SearchItem = {
+    type: string;
+    title: string;
+    subtitle?: string;
+    url: string;
+    blocks?: CharacterBlockMeta[];
+    hint?: string;
+  };
+
+  const typeLabels: Record<string, string> = {
+    juego: 'Juego',
+    saga: 'Saga',
+    personaje: 'Personaje',
+  };
+
+  let itemsPromise: Promise<SearchItem[]> | null = null;
+  let instanceCount = 0;
+
+  function loadItems(): Promise<SearchItem[]> {
+    itemsPromise ??= fetch('/search-index.json').then((response) => response.json());
+    return itemsPromise;
+  }
+
+  function initSearch(root: HTMLElement): void {
+    if (root.dataset.ready === 'true') return;
+    root.dataset.ready = 'true';
+
+    const input = root.querySelector<HTMLInputElement>('[data-search-input]');
+    const results = root.querySelector<HTMLElement>('[data-search-results]');
+    if (!input || !results) return;
+
+    const instanceId = ++instanceCount;
+
+    let fuse: Fuse<SearchItem> | null = null;
+    let loading: Promise<void> | null = null;
+    let activeIndex = -1;
+
+    const ensureFuse = async (): Promise<void> => {
+      loading ??= loadItems().then((items) => {
+        fuse = new Fuse(items, {
+          keys: ['title', 'subtitle'],
+          threshold: 0.35,
+          ignoreLocation: true,
+        });
+      });
+      await loading;
+    };
+
+    const getOptions = (): HTMLAnchorElement[] => [
+      ...results.querySelectorAll<HTMLAnchorElement>('[data-search-option]'),
+    ];
+
+    /** Marca una opción como activa. Con índice negativo se queda sin marcar. */
+    const setActive = (index: number): void => {
+      const options = getOptions();
+
+      if (options.length === 0 || index < 0) {
+        activeIndex = -1;
+      } else {
+        activeIndex = ((index % options.length) + options.length) % options.length;
+      }
+
+      options.forEach((option, optionIndex) => {
+        const isActive = optionIndex === activeIndex;
+        option.dataset.active = isActive ? 'true' : 'false';
+        option.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        option.classList.toggle('bg-slate-800', isActive);
+      });
+
+      const activeOption = activeIndex >= 0 ? options[activeIndex] : undefined;
+      if (activeOption) {
+        input.setAttribute('aria-activedescendant', activeOption.id);
+        activeOption.scrollIntoView({ block: 'nearest' });
+      } else {
+        input.removeAttribute('aria-activedescendant');
+      }
+    };
+
+    const close = (): void => {
+      results.hidden = true;
+      input.setAttribute('aria-expanded', 'false');
+      setActive(-1);
+    };
+
+    results.addEventListener('mousedown', (event) => {
+      event.preventDefault();
+    });
+
+    /** Un personaje se muestra borroso si ninguno de sus bloques es visible. */
+    const isLocked = (item: SearchItem): boolean =>
+      item.blocks !== undefined &&
+      !characterVisible(item.blocks, getProgress);
+
+    const render = (items: SearchItem[]): void => {
+      results.replaceChildren();
+
+      if (items.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'px-3 py-2 text-sm text-slate-400';
+        empty.textContent = 'Sin resultados';
+        results.append(empty);
+      } else {
+        let optionIndex = 0;
+
+        items.slice(0, 8).forEach((item, index) => {
+          const locked = isLocked(item);
+
+          const link = document.createElement('a');
+          link.href = item.url;
+          link.id = `search-${instanceId}-option-${index}`;
+          link.dataset.active = 'false';
+          link.setAttribute('role', 'option');
+          link.setAttribute('aria-selected', 'false');
+          link.className =
+            'flex items-center gap-3 px-3 py-2 text-sm transition hover:bg-slate-800';
+
+          const badge = document.createElement('span');
+          badge.className =
+            'shrink-0 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-400';
+          badge.textContent = typeLabels[item.type] ?? item.type;
+
+          const text = document.createElement('span');
+          text.className = 'min-w-0';
+
+          const title = document.createElement('span');
+          title.className = 'block truncate text-slate-100';
+          title.dataset.searchTitle = '';
+          title.textContent = item.title;
+          text.append(title);
+
+          const subtitleText = locked ? item.hint : item.subtitle;
+          if (subtitleText) {
+            const subtitle = document.createElement('span');
+            subtitle.className = 'block truncate text-xs text-slate-400';
+            subtitle.textContent = subtitleText;
+            text.append(subtitle);
+          }
+
+          link.append(badge, text);
+
+          if (locked) {
+            link.dataset.searchLocked = '';
+            link.setAttribute('aria-disabled', 'true');
+            link.tabIndex = -1;
+            link.addEventListener('click', (event) => event.preventDefault());
+          } else {
+            const current = optionIndex++;
+            link.dataset.searchOption = '';
+            link.dataset.searchIndex = String(current);
+            link.addEventListener('mouseenter', () => setActive(current));
+          }
+
+          results.append(link);
+        });
+      }
+
+      setActive(-1);
+      results.hidden = false;
+      input.setAttribute('aria-expanded', 'true');
+    };
+
+    const search = async (): Promise<void> => {
+      const query = input.value.trim();
+      if (!query) {
+        close();
+        return;
+      }
+
+      await ensureFuse();
+      render(fuse ? fuse.search(query).map((result) => result.item) : []);
+    };
+
+    /** Vuelve a abrir la lista si hay consulta y estaba cerrada (Esc o clic fuera). */
+    const reopen = (): void => {
+      if (!results.hidden) return;
+      if (!input.value.trim()) return;
+      void search();
+    };
+
+    input.addEventListener('focus', () => {
+      void ensureFuse();
+      reopen();
+    });
+
+    input.addEventListener('click', reopen);
+
+    input.addEventListener('input', () => {
+      void search();
+    });
+
+    input.addEventListener('keydown', async (event) => {
+      switch (event.key) {
+        case 'Escape': {
+          // Cierra y quita el foco, pero conserva la consulta para poder reabrirla.
+          close();
+          input.blur();
+          return;
+        }
+
+        case 'ArrowDown': {
+          event.preventDefault();
+          if (results.hidden) {
+            await search();
+            setActive(0);
+          } else {
+            setActive(activeIndex + 1);
+          }
+          return;
+        }
+
+        case 'ArrowUp': {
+          event.preventDefault();
+          if (results.hidden) {
+            await search();
+            setActive(getOptions().length - 1);
+          } else {
+            setActive(activeIndex <= 0 ? getOptions().length - 1 : activeIndex - 1);
+          }
+          return;
+        }
+
+        case 'Enter': {
+          if (results.hidden) return;
+
+          const options = getOptions();
+          if (options.length === 0) return;
+
+          event.preventDefault();
+          // Sin opción marcada se abre la primera, como en un buscador normal.
+          const target = activeIndex >= 0 ? options[activeIndex] : options[0];
+          close();
+          target.click();
+          return;
+        }
+      }
+    });
+
+    root.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (!(next instanceof Node) || !root.contains(next)) close();
+    });
+  }
+
+  function initAll(): void {
+    document.querySelectorAll<HTMLElement>('[data-search]').forEach(initSearch);
+  }
+
+  document.addEventListener('astro:page-load', initAll);
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      const input = document.querySelector<HTMLInputElement>('[data-search-input]');
+      if (input) {
+        event.preventDefault();
+        input.focus();
+      }
+    }
+  });
+
+  initAll();
+</script>

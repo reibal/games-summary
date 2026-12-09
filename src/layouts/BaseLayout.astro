@@ -1,0 +1,66 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import Search from '../components/Search.astro';
+import { validateContent } from '../lib/validate';
+
+await validateContent();
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Games Summary',
+  description = 'Resúmenes de videojuegos, al grano y sin spoilers accidentales.',
+} = Astro.props;
+
+const fullTitle = title === 'Games Summary' ? title : `${title} · Games Summary`;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // El ClientRouter borra los atributos de <html> en cada navegación y este
+      // script no se reejecuta, así que hay que volver a marcar que hay JS.
+      document.addEventListener('astro:after-swap', () => {
+        document.documentElement.classList.add('js');
+      });
+    </script>
+    <ClientRouter />
+    <title>{fullTitle}</title>
+  </head>
+  <body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur">
+      <div class="mx-auto flex max-w-5xl items-center gap-4 px-4 py-3">
+        <a href="/" class="shrink-0 text-lg font-semibold tracking-tight text-white">
+          Games Summary
+        </a>
+        <nav class="hidden items-center gap-4 text-sm text-slate-400 sm:flex">
+          <a href="/juegos/" class="transition hover:text-white">Juegos</a>
+          <a href="/sagas/" class="transition hover:text-white">Sagas</a>
+          <a href="/arcos/" class="transition hover:text-white">Arcos</a>
+          <a href="/personajes/" class="transition hover:text-white">Personajes</a>
+        </nav>
+        <div class="ml-auto w-full max-w-xs">
+          <Search compact />
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-5xl px-4 py-8">
+      <slot />
+    </main>
+
+    <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-500">
+      Proyecto personal. Sin cuentas, sin comentarios, sin ruido.
+    </footer>
+  </body>
+</html>

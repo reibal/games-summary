@@ -1,0 +1,68 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GameCard from '../../components/GameCard.astro';
+import { sortByChronology } from '../../lib/content';
+import { arcUrl } from '../../lib/urls';
+
+const arcs = (await getCollection('arcs')).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title),
+);
+const sagaEntries = await getCollection('sagas');
+const sagaById = new Map(sagaEntries.map((saga) => [saga.id, saga]));
+
+const gamesByArc = new Map<string, CollectionEntry<'games'>[]>();
+
+for (const game of await getCollection('games')) {
+  if (!game.data.arc) continue;
+  const list = gamesByArc.get(game.data.arc.id) ?? [];
+  list.push(game);
+  gamesByArc.set(game.data.arc.id, list);
+}
+---
+
+<BaseLayout title="Arcos" description="Arcos argumentales dentro de las sagas.">
+  <header class="mb-8">
+    <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">
+      Sub-franquicias
+    </p>
+    <h1 class="text-3xl font-bold tracking-tight text-white">Arcos</h1>
+    <p class="mt-2 text-sm text-slate-400">
+      Agrupaciones de juegos dentro de una saga. Un arco siempre pertenece a una saga.
+    </p>
+  </header>
+
+  <div class="space-y-8">
+    {arcs.map((arc) => {
+      const saga = sagaById.get(arc.data.saga.id);
+      const games = sortByChronology(gamesByArc.get(arc.id) ?? []);
+
+      return (
+        <section class="rounded-2xl border border-slate-800 bg-slate-900/40 p-5">
+          <div class="mb-1 text-[11px] uppercase tracking-wider text-slate-500">
+            {saga?.data.title ?? arc.data.saga.id}
+          </div>
+          <h2 class="text-xl font-semibold text-white">
+            <a
+              href={arcUrl(arc)}
+              class="transition hover:text-indigo-300"
+            >
+              {arc.data.title}
+            </a>
+          </h2>
+          {arc.data.description && (
+            <p class="mt-2 text-sm text-slate-400">{arc.data.description}</p>
+          )}
+
+          {games.length > 0 ? (
+            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {games.map((game) => <GameCard game={game} />)}
+            </div>
+          ) : (
+            <p class="mt-4 text-sm text-slate-500">Todavía no hay juegos en este arco.</p>
+          )}
+        </section>
+      );
+    })}
+  </div>
+</BaseLayout>

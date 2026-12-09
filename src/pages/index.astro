@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Search from '../components/Search.astro';
+import SagaCard from '../components/SagaCard.astro';
+import GameCard from '../components/GameCard.astro';
+
+const [sagas, games, characters] = await Promise.all([
+  getCollection('sagas', (saga) => saga.data.type !== 'independent'),
+  getCollection('games'),
+  getCollection('characters'),
+]);
+
+const sortedSagas = [...sagas].sort((a, b) => a.data.title.localeCompare(b.data.title));
+const sortedGames = [...games].sort((a, b) => a.data.title.localeCompare(b.data.title));
+---
+
+<BaseLayout>
+  <section class="mb-12">
+    <p class="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">
+      Resúmenes al grano
+    </p>
+    <h1 class="max-w-2xl text-4xl font-bold tracking-tight text-white sm:text-5xl">
+      Tus videojuegos, contados sin rodeos.
+    </h1>
+    <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-400">
+      Busca un juego y encuentra su resumen por bloques, con los personajes y las sagas
+      conectadas. Sin ruido, sin comentarios y sin spoilers accidentales.
+    </p>
+    <div class="mt-7 max-w-2xl">
+      <Search />
+    </div>
+    <div class="mt-6 flex flex-wrap gap-4 text-xs text-slate-500">
+      <span>{sagas.length} {sagas.length === 1 ? 'saga' : 'sagas'}</span>
+      <span>{games.length} {games.length === 1 ? 'juego' : 'juegos'}</span>
+      <span>{characters.length} {characters.length === 1 ? 'personaje' : 'personajes'}</span>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <div class="mb-4 flex items-end justify-between">
+      <h2 class="text-xl font-semibold text-white">Sagas</h2>
+      <a href="/sagas/" class="text-sm text-indigo-400 hover:text-indigo-300">Ver todas →</a>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {sortedSagas.map((saga) => <SagaCard saga={saga} />)}
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <div class="mb-4 flex items-end justify-between">
+      <h2 class="text-xl font-semibold text-white">Juegos</h2>
+      <a href="/juegos/" class="text-sm text-indigo-400 hover:text-indigo-300">Ver todos →</a>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {sortedGames.map((game) => <GameCard game={game} showSaga />)}
+    </div>
+  </section>
+</BaseLayout>

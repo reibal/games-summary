@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry, type CollectionEntry } from 'astro:content';
+import { optionalAsset } from '../lib/assets';
+import { gameUrl } from '../lib/urls';
+
+interface Props {
+  game: CollectionEntry<'games'>;
+  showSaga?: boolean;
+}
+
+const { game, showSaga = false } = Astro.props;
+const cover = optionalAsset(game.data.cover);
+const saga = showSaga ? await getEntry(game.data.saga) : undefined;
+---
+
+<a
+  href={gameUrl(game)}
+  class="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 transition hover:-translate-y-0.5 hover:border-indigo-500/60 hover:bg-slate-900"
+>
+  {cover && (
+    <Image
+      src={cover}
+      alt=""
+      width={cover.width}
+      height={cover.height}
+      loading="lazy"
+      class="aspect-video w-full object-cover"
+    />
+  )}
+  <div class="flex flex-1 flex-col px-5 py-4">
+    {saga && saga.data.title !== game.data.title && (
+      <p class="mb-1 text-[11px] font-medium uppercase tracking-wider text-indigo-400/90">
+        {saga.data.title}
+      </p>
+    )}
+    <h3 class="text-base font-semibold text-white group-hover:text-indigo-300">
+      {game.data.title}
+    </h3>
+    <p class="mt-2 line-clamp-3 text-sm text-slate-400">{game.data.tldr}</p>
+  </div>
+</a>

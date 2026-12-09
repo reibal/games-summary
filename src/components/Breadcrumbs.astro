@@ -1,0 +1,30 @@
+---
+interface Crumb {
+  label: string;
+  href?: string;
+  id?: string;
+}
+
+interface Props {
+  items: Crumb[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav aria-label="Migas de pan" class="mb-5 flex flex-wrap items-center gap-1 text-xs text-slate-500">
+  {
+    items.map((item, index) => (
+      <>
+        {index > 0 && <span class="text-slate-700">/</span>}
+        {item.href ? (
+          <a href={item.href} id={item.id} class="transition hover:text-slate-300">
+            {item.label}
+          </a>
+        ) : (
+          <span id={item.id} class="text-slate-400">{item.label}</span>
+        )}
+      </>
+    ))
+  }
+</nav>

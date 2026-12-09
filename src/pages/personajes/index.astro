@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CharacterCard from '../../components/CharacterCard.astro';
+
+const characters = (await getCollection('characters')).sort((a, b) =>
+  a.data.name.localeCompare(b.data.name),
+);
+---
+
+<BaseLayout title="Personajes" description="Fichas de personajes de videojuegos.">
+  <header class="mb-8">
+    <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">
+      Fichas
+    </p>
+    <h1 class="text-3xl font-bold tracking-tight text-white">Personajes</h1>
+    <p class="mt-2 text-sm text-slate-400">
+      Cada ficha indica su saga y los juegos en los que aparece.
+    </p>
+  </header>
+
+  <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+    {characters.map((character) => <CharacterCard character={character} />)}
+  </div>
+</BaseLayout>

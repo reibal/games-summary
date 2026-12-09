@@ -1,0 +1,137 @@
+---
+import { getCollection, getEntries, getEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { optionalAsset } from '../../lib/assets';
+import { revealHint } from '../../lib/format';
+import { gameUrl, sagaUrl } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  const characters = await getCollection('characters');
+
+  return characters.map((character) => ({
+    params: { character: character.id },
+    props: { character },
+  }));
+}
+
+const { character } = Astro.props;
+const saga = await getEntry(character.data.saga);
+const games = await getEntries(character.data.blocks.map((block) => block.game));
+const gameById = new Map(games.map((game) => [game.id, game]));
+const portrait = optionalAsset(character.data.portrait);
+const hint = revealHint([...new Set(games.map((game) => game.data.title))]);
+
+const initials = character.data.name
+  .split(/\s+/)
+  .slice(0, 2)
+  .map((word) => word[0]?.toUpperCase() ?? '')
+  .join('');
+---
+
+<BaseLayout
+  title={character.data.name}
+  description={`Ficha de ${character.data.name}, de ${saga.data.title}.`}
+>
+  <article
+    data-character-page
+    data-character-id={character.id}
+    data-character-name={character.data.name}
+    data-state="locked"
+  >
+    <div data-character-content>
+      <Breadcrumbs
+        items={[
+          { label: 'Inicio', href: '/' },
+          { label: 'Personajes', href: '/personajes/' },
+          { label: saga.data.title, href: sagaUrl(saga) },
+          { label: character.data.name },
+        ]}
+      />
+
+      <header class="mb-8 flex flex-wrap items-center gap-4">
+        {portrait ? (
+          <Image
+            src={portrait}
+            alt={`Retrato de ${character.data.name}`}
+            width={192}
+            height={192}
+            class="h-16 w-16 rounded-2xl border border-slate-800 object-cover"
+          />
+        ) : (
+          <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-500/15 text-xl font-semibold text-indigo-300">
+            {initials}
+          </span>
+        )}
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-indigo-400">
+            Personaje
+          </p>
+          <h1 class="text-3xl font-bold tracking-tight text-white">
+            {character.data.name}
+          </h1>
+          <a href={sagaUrl(saga)} class="text-sm text-slate-400 hover:text-indigo-300">
+            {saga.data.title}
+          </a>
+        </div>
+      </header>
+
+      {character.data.blocks.map((block) => {
+        const game = gameById.get(block.game.id);
+        if (!game) return null;
+
+        return (
+          <section
+            class="prose-summary mb-8"
+            data-character-block
+            data-block-game={block.game.id}
+            data-block-reveal-after={JSON.stringify(
+              (block.revealAfter ?? []).map((part) => part.id),
+            )}
+            data-state="hidden"
+          >
+            <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-indigo-400">
+              En{' '}
+              <a href={gameUrl(game)} class="transition hover:text-indigo-300">
+                {game.data.title}
+              </a>
+            </p>
+            <p class="text-base leading-relaxed text-slate-200">
+              {block.description}
+            </p>
+          </section>
+        );
+      })}
+
+      <p class="text-sm text-slate-500">
+        <a href="/personajes/" class="text-indigo-400 hover:text-indigo-300">
+          ← Todos los personajes
+        </a>
+      </p>
+    </div>
+
+    <div
+      class="rounded-2xl border border-slate-700 bg-slate-900/60 p-6"
+      data-character-lock
+    >
+      <p class="text-sm font-medium text-slate-200">
+        Este personaje todavía no ha aparecido en tu progreso.
+      </p>
+      <p class="mt-2 max-w-xl text-sm text-slate-400">{hint}</p>
+      <a
+        href="/personajes/"
+        class="mt-4 inline-block text-sm text-indigo-400 hover:text-indigo-300"
+      >
+        ← Todos los personajes
+      </a>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  import { initCharacterPage } from '../../scripts/characters';
+
+  document.addEventListener('astro:page-load', initCharacterPage);
+  initCharacterPage();
+</script>

@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import { asset } from '../lib/assets';
+
+interface Props {
+  src: string;
+  alt: string;
+  caption?: string;
+  width?: number;
+  height?: number;
+}
+
+const { src, alt, caption, width = 1200, height = 675 } = Astro.props;
+const image = asset(src);
+---
+
+<figure class="my-6">
+  <Image
+    src={image}
+    alt={alt}
+    width={width}
+    height={height}
+    class="w-full rounded-xl border border-slate-800"
+  />
+  {caption && (
+    <figcaption class="mt-2 text-center text-xs text-slate-500">{caption}</figcaption>
+  )}
+</figure>

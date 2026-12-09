@@ -1,0 +1,172 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family:
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      "Segoe UI",
+      Roboto,
+      "Helvetica Neue",
+      Arial,
+      sans-serif;
+  }
+
+  ::selection {
+    background: rgb(99 102 241 / 0.35);
+  }
+}
+
+.part-item[data-state="locked"] {
+  opacity: 0.55;
+}
+
+.part-item[data-state="locked"] [data-part-name] {
+  filter: blur(4px);
+  user-select: none;
+}
+
+.part-item[data-state="locked"] [data-part-link] {
+  cursor: not-allowed;
+}
+
+/* Sin JS no hay gating: se muestran los títulos seguros y se permite navegar. */
+html:not(.js) .part-item[data-state="locked"] [data-part-name] {
+  filter: none;
+  user-select: auto;
+}
+
+html:not(.js) .part-item[data-state="locked"] [data-part-link] {
+  cursor: pointer;
+}
+
+.part-item[data-state="completed"] [data-part-link] {
+  border-color: rgb(52 211 153 / 0.35);
+  background: rgb(6 78 59 / 0.25);
+}
+
+.part-item[data-state="completed"] [data-part-state] {
+  color: rgb(52 211 153);
+}
+
+.part-item[data-state="unlocked"] [data-part-state] {
+  color: rgb(129 140 248);
+}
+
+[data-lock-overlay] {
+  display: none;
+}
+
+html.js [data-part-page][data-gate="locked"] [data-part-content] {
+  display: none;
+}
+
+html.js [data-part-page][data-gate="locked"] [data-lock-overlay] {
+  display: flex;
+}
+
+[data-order-button][data-active="true"] {
+  border-color: transparent;
+  background: rgb(79 70 229);
+  color: white;
+}
+
+/* Personajes ocultos: nombre y retrato borrosos, con el requisito a la vista. */
+[data-character-hint],
+[data-character-lock] {
+  display: none;
+}
+
+html.js [data-character-block][data-state="hidden"] {
+  display: none;
+}
+
+html.js [data-character][data-state="locked"] {
+  cursor: not-allowed;
+}
+
+html.js [data-character][data-state="locked"] [data-character-name],
+html.js [data-character][data-state="locked"] [data-character-portrait] {
+  filter: blur(8px);
+  user-select: none;
+}
+
+html.js [data-character][data-state="locked"] [data-character-subtitle] {
+  display: none;
+}
+
+html.js [data-character][data-state="locked"] [data-character-hint] {
+  display: block;
+}
+
+html.js [data-character-page][data-state="locked"] [data-character-content] {
+  display: none;
+}
+
+html.js [data-character-page][data-state="locked"] [data-character-lock] {
+  display: block;
+}
+
+/* Resultados de búsqueda de personajes ocultos. */
+[data-search-locked] {
+  cursor: not-allowed;
+}
+
+[data-search-locked] [data-search-title] {
+  filter: blur(8px);
+  user-select: none;
+}
+
+.prose-summary {
+  line-height: 1.8;
+}
+
+.prose-summary h2 {
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: rgb(226 232 240);
+}
+
+.prose-summary h3 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: rgb(226 232 240);
+}
+
+.prose-summary p {
+  margin-bottom: 1rem;
+  color: rgb(203 213 225);
+}
+
+.prose-summary strong {
+  color: rgb(241 245 249);
+}
+
+.prose-summary ul {
+  margin: 1rem 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+  color: rgb(203 213 225);
+}
+
+.prose-summary blockquote {
+  margin: 1.25rem 0;
+  border-left: 3px solid rgb(99 102 241);
+  padding-left: 1rem;
+  color: rgb(199 210 254);
+}
+
+.prose-summary a {
+  color: rgb(129 140 248);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

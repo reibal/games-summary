@@ -1,0 +1,41 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PartPage from '../../../components/PartPage.astro';
+import { getGameParts } from '../../../lib/content';
+import { gameSlug } from '../../../lib/urls';
+
+export async function getStaticPaths() {
+  const [games, parts] = await Promise.all([
+    getCollection('games'),
+    getCollection('parts'),
+  ]);
+
+  const gameById = new Map(games.map((game) => [game.id, game]));
+
+  return parts.flatMap((part) => {
+    const game = gameById.get(part.data.game.id);
+    if (!game) return [];
+
+    return [
+      {
+        params: {
+          game: gameSlug(game),
+          part: part.id.split('/').pop() ?? part.id,
+        },
+        props: { game, part },
+      },
+    ];
+  });
+}
+
+const { game, part } = Astro.props;
+const parts = await getGameParts(game.id);
+---
+
+<BaseLayout
+  title={part.data.safeTitle}
+  description={`Resumen de ${game.data.title}: ${part.data.safeTitle}`}
+>
+  <PartPage game={game} part={part} parts={parts} />
+</BaseLayout>

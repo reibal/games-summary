@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GameHub from '../../../components/GameHub.astro';
+import { getGameCharacters, getGameParts } from '../../../lib/content';
+import { gameSlug } from '../../../lib/urls';
+
+export async function getStaticPaths() {
+  const games = await getCollection('games');
+
+  return games.map((game) => ({
+    params: { game: gameSlug(game) },
+    props: { game },
+  }));
+}
+
+const { game } = Astro.props;
+const parts = await getGameParts(game.id);
+const characters = await getGameCharacters(game.id);
+---
+
+<BaseLayout title={game.data.title} description={game.data.tldr}>
+  <GameHub game={game} parts={parts} characters={characters} />
+</BaseLayout>

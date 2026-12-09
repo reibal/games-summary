@@ -1,0 +1,4 @@
+# Las URLs antiguas de juegos y partes cuelgan de la saga.
+# Ahora viven bajo /juegos/<juego>/...
+/sagas/:saga/:game/*  /juegos/:game/:splat  301
+/sagas/:saga/:game    /juegos/:game        301

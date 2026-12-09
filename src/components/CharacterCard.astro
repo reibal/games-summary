@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+import { getEntries, getEntry, type CollectionEntry } from 'astro:content';
+import { optionalAsset } from '../lib/assets';
+import { revealHint } from '../lib/format';
+import { characterUrl } from '../lib/urls';
+
+interface Props {
+  character: CollectionEntry<'characters'>;
+}
+
+const { character } = Astro.props;
+const saga = await getEntry(character.data.saga);
+const portrait = optionalAsset(character.data.portrait);
+const games = await getEntries(character.data.blocks.map((block) => block.game));
+const hint = revealHint([...new Set(games.map((game) => game.data.title))]);
+
+const blocks = character.data.blocks.map((block) => ({
+  gameId: block.game.id,
+  revealAfter: (block.revealAfter ?? []).map((part) => part.id),
+}));
+
+const initials = character.data.name
+  .split(/\s+/)
+  .slice(0, 2)
+  .map((word) => word[0]?.toUpperCase() ?? '')
+  .join('');
+---
+
+<a
+  href={characterUrl(character)}
+  class="group flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/60 p-3 transition hover:border-indigo-500/60 hover:bg-slate-900"
+  data-character
+  data-character-id={character.id}
+  data-character-name={character.data.name}
+  data-character-blocks={JSON.stringify(blocks)}
+  data-state="locked"
+>
+  {
+    portrait ? (
+      <span class="h-10 w-10 shrink-0 overflow-hidden rounded-full" data-character-portrait>
+        <Image
+          src={portrait}
+          alt=""
+          width={40}
+          height={40}
+          loading="lazy"
+          class="h-10 w-10 object-cover"
+        />
+      </span>
+    ) : (
+      <span
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-500/15 text-sm font-semibold text-indigo-300"
+        data-character-portrait
+      >
+        {initials}
+      </span>
+    )
+  }
+  <span class="min-w-0">
+    <span
+      class="block truncate text-sm font-medium text-slate-100 group-hover:text-indigo-300"
+      data-character-name
+    >
+      {character.data.name}
+    </span>
+    <span class="block truncate text-xs text-slate-500" data-character-subtitle>
+      {saga.data.title}
+    </span>
+    <span class="text-xs text-slate-500" data-character-hint>{hint}</span>
+  </span>
+</a>
+
+<script>
+  import { initCharacterCards } from '../scripts/characters';
+
+  document.addEventListener('astro:page-load', initCharacterCards);
+  initCharacterCards();
+</script>

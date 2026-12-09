@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SagaCard from '../../components/SagaCard.astro';
+
+const sagas = (
+  await getCollection('sagas', (saga) => saga.data.type !== 'independent')
+).sort((a, b) => a.data.title.localeCompare(b.data.title));
+---
+
+<BaseLayout
+  title="Sagas"
+  description="Sagas con continuidad propia y antologías de videojuegos."
+>
+  <header class="mb-8">
+    <p class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">
+      Continuidad y antologías
+    </p>
+    <h1 class="text-3xl font-bold tracking-tight text-white">Sagas</h1>
+    <p class="mt-2 max-w-2xl text-sm text-slate-400">
+      Historias que continúan entre juegos y antologías agrupadas por marca. Los juegos
+      independientes tienen su ficha en{' '}
+      <a href="/juegos/" class="text-indigo-400 hover:text-indigo-300">Juegos</a>.
+    </p>
+  </header>
+
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {sagas.map((saga) => <SagaCard saga={saga} />)}
+  </div>
+</BaseLayout>
