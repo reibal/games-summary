@@ -21,7 +21,6 @@ export function initPartPage(): void {
   if (!current) return;
 
   const heading = root.querySelector<HTMLElement>('[data-part-heading]');
-  const status = root.querySelector<HTMLElement>('[data-part-status]');
   const markButton = root.querySelector<HTMLButtonElement>('[data-mark-seen]');
   const unlockButton = root.querySelector<HTMLButtonElement>('[data-unlock-anyway]');
   const nextLink = root.querySelector<HTMLAnchorElement>('[data-next-link]');
@@ -35,9 +34,7 @@ export function initPartPage(): void {
     const progress = getProgress(gameId);
     const state = partState(current, parts, progress);
 
-    root.dataset.gate =
-      state === 'locked' ? 'locked' : 'open';
-    root.dataset.state = state;
+    root.dataset.gate = state === 'locked' ? 'locked' : 'open';
 
     if (heading) {
       heading.textContent =
@@ -48,20 +45,6 @@ export function initPartPage(): void {
       markButton.textContent =
         state === 'completed' ? 'Desmarcar como leída' : 'Marcar como leída';
       markButton.dataset.seen = state === 'completed' ? 'true' : 'false';
-    }
-
-    if (status) {
-      if (state === 'completed') {
-        status.textContent = 'Bloque completado.';
-      } else if (progress.revealAll) {
-        status.textContent =
-          'Títulos revelados. Este bloque no está marcado como leído.';
-      } else if (state === 'locked') {
-        status.textContent =
-          'Este bloque aún no está desbloqueado en tu progreso. Puedes marcarlo si ya lo has jugado.';
-      } else {
-        status.textContent = 'Bloque desbloqueado.';
-      }
     }
 
     if (nextLink && next) {

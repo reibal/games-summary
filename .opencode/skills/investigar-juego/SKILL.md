@@ -52,6 +52,7 @@ Advertencias:
 
 - Para mundos que se abren en paralelo, usa el orden del diario del juego; si hay niveles recomendados por zona y los tienes, úsalos para ordenar.
 - Cada ficha de personaje se escribe con un bloque por juego: aprovecha para dar descripciones específicas y seguras **de ese juego**, en lugar de una genérica válida para toda la saga.
+- El canon verificado no equivale a contenido publicable: cada parte solo narra lo que el jugador conoce en ese punto de su ruta. Retcons, entrevistas y aclaraciones del creador son material de fondo, no de las partes (la respuesta «oficial» de una escena puede llegar años después y no coincidir con lo que el jugador vio).
 - En las partes anteriores al revelado, el personaje spoiler se nombra con una descripción neutra («el chico enmascarado») y **sin enlace a su ficha**. El enlace aparece desde la parte que confirma su nombre en esa historia.
 - `game.mdx` y `saga.mdx` no mencionan ni enlazan personajes con bloques ocultos.
 - Verifica en `dist/`: estados iniciales del hub, `requires` de los finales, los bloques y su `revealAfter` en el índice de búsqueda, y que ningún enlace destape a un personaje antes de su parte de revelado.

@@ -38,7 +38,6 @@ releaseStatus: lanzado
 releaseDate: "2010-01-09"
 releaseOrder: 1
 chronoOrder: 1
-chronoNote: "Aclaración opcional sobre el orden cronológico."
 tldr: "Una o dos frases que resuman el juego sin reventar el final."
 ---
 ```
